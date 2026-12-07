@@ -1,0 +1,37 @@
+{
+  "name": "queimadas-pm25-desktop",
+  "productName": "Queimadas PM2.5",
+  "version": "0.1.0",
+  "private": true,
+  "description": "App desktop (Electron) do monitoramento de queimadas e PM2.5",
+  "main": "main.js",
+  "scripts": {
+    "sync": "node ../scripts/sincronizar-web.mjs desktop",
+    "start": "npm run sync && electron .",
+    "dist": "npm run sync && electron-builder"
+  },
+  "build": {
+    "appId": "br.projeto.queimadaspm25",
+    "files": [
+      "main.js",
+      "web/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Science"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}
