@@ -11,19 +11,35 @@ let chartInstance = null;
 document.getElementById('uploadForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
-
     const response = await fetch('/processar', { method: 'POST', body: formData });
-    const data = await response.json();
+    mostrarResultado(await response.json(), 'Arquivos enviados');
+});
 
+// Regiões de estudo em data/: o indicador é calculado ao carregar, inclusive ao abrir a página
+const selRegiao = document.getElementById('selRegiao');
+if (selRegiao) {
+    const carregarRegiao = async () => {
+        const response = await fetch(`/regiao/${encodeURIComponent(selRegiao.value)}`);
+        mostrarResultado(await response.json(), selRegiao.selectedOptions[0].textContent);
+    };
+    document.getElementById('btnRegiao').addEventListener('click', carregarRegiao);
+    selRegiao.addEventListener('change', carregarRegiao);
+    carregarRegiao();
+}
+
+function mostrarResultado(data, titulo) {
     if (!data.sucesso) {
         alert('Erro ao processar arquivos: ' + data.erro);
         return;
     }
+    const datas = data.serie_temporal.datas;
+    document.getElementById('tituloResultado').textContent =
+        `${titulo} · ${datas[0]} a ${datas[datas.length - 1]} (${datas.length} dias)`;
 
     atualizarKPIs(data.kpis);
     atualizarMapa(data.mapa, data.kpis.status.cor);
     atualizarGrafico(data.serie_temporal);
-});
+}
 
 function atualizarKPIs(kpis) {
     document.getElementById('kpiSection').style.display = 'flex';
@@ -35,7 +51,8 @@ function atualizarKPIs(kpis) {
     document.getElementById('cardCriticidade').style.borderLeftColor = kpis.status.cor;
 
     document.getElementById('valCorrelacao').innerText = kpis.correlacao_r;
-    document.getElementById('valPvalor').innerText = `p-valor: ${kpis.p_valor}`;
+    // p-valor arredondado em 4 casas: 0 significa abaixo de 0.0001
+    document.getElementById('valPvalor').innerText = `p-valor: ${kpis.p_valor === 0 ? '< 0.0001' : kpis.p_valor}`;
     document.getElementById('valPm25').innerText = `${kpis.media_pm25} / ${kpis.max_pm25} µg/m³`;
     document.getElementById('valFocos').innerText = kpis.total_focos;
 }

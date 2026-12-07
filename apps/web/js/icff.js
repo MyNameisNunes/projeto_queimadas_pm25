@@ -21,11 +21,16 @@
         return { linhas: resultado.data, colunas: resultado.meta.fields };
     }
 
-    // Mesma regra do Flask: primeira coluna cujo nome contém o trecho
-    function acharColuna(colunas, trecho, rotulo) {
-        const coluna = colunas.find(c => c.toLowerCase().includes(trecho));
-        if (!coluna) {
-            throw new Error(`O CSV de ${rotulo} não tem coluna com "${trecho}" no nome. Colunas encontradas: ${colunas.join(', ')}`);
+    // 'PM2.5' -> 'pm25', 'pm2_5_forecast_0' -> 'pm25forecast0', 'Latitude' -> 'latitude' (igual ao app.py)
+    function normalizar(nome) {
+        return String(nome).toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    // Mesma regra do Flask: primeira coluna cujo nome normalizado é aceito
+    function acharColuna(colunas, aceita, rotulo, descricao) {
+        const coluna = colunas.find(c => aceita(normalizar(c)));
+        if (coluna === undefined) {
+            throw new Error(`O CSV de ${rotulo} não tem coluna de ${descricao}. Colunas encontradas: ${colunas.join(', ')}`);
         }
         return coluna;
     }
@@ -168,8 +173,8 @@
     function calcular({ pm25Texto, focosTexto, geojsonTexto }) {
         // 1. PM2.5 diário (média das medições do dia)
         const pm = lerCsv(pm25Texto, 'PM2.5');
-        const colDataPm = acharColuna(pm.colunas, 'data', 'PM2.5');
-        const colValPm = acharColuna(pm.colunas, 'pm25', 'PM2.5');
+        const colDataPm = acharColuna(pm.colunas, n => n.includes('data'), 'PM2.5', 'data');
+        const colValPm = acharColuna(pm.colunas, n => n.includes('pm25') || n.includes('mp25'), 'PM2.5', 'PM2.5');
         // Soma compensada (Kahan), a mesma do groupby().mean() do pandas, para arredondar igual ao Flask
         const somaPm = new Map();
         pm.linhas.forEach(linha => {
@@ -188,10 +193,9 @@
 
         // 2. Focos, filtrados pela zona quando há GeoJSON
         const focos = lerCsv(focosTexto, 'focos');
-        const colDataFoco = acharColuna(focos.colunas, 'data', 'focos');
-        for (const col of ['latitude', 'longitude']) {
-            if (!focos.colunas.includes(col)) throw new Error(`O CSV de focos não tem a coluna "${col}".`);
-        }
+        const colDataFoco = acharColuna(focos.colunas, n => n.includes('data'), 'focos', 'data');
+        const colLat = acharColuna(focos.colunas, n => n === 'latitude' || n === 'lat', 'focos', 'latitude');
+        const colLon = acharColuna(focos.colunas, n => ['longitude', 'lon', 'long'].includes(n), 'focos', 'longitude');
         let geojson = null;
         let poligonos = null;
         if (geojsonTexto) {
@@ -207,8 +211,8 @@
         const focosPorDia = new Map();
         focos.linhas.forEach(linha => {
             const data = lerData(linha[colDataFoco], 'focos');
-            const latitude = lerNumero(linha.latitude);
-            const longitude = lerNumero(linha.longitude);
+            const latitude = lerNumero(linha[colLat]);
+            const longitude = lerNumero(linha[colLon]);
             if (poligonos && !dentroDaZona(longitude, latitude, poligonos)) return;
             focosPorDia.set(data, (focosPorDia.get(data) || 0) + 1);
             pontos.push({ latitude, longitude });

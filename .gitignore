@@ -8,3 +8,6 @@ apps/desktop/web/
 apps/desktop/dist/
 apps/mobile/www/
 apps/site/
+
+# CSVs mensais do Brasil baixados por scripts/baixar_dados_regioes.py (cerca de 1 GB)
+data/_cache_bdqueimadas/

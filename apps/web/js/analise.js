@@ -48,7 +48,8 @@ const Analise = (() => {
         document.getElementById('kpiCriticidade').style.borderLeftColor = kpis.status.cor;
 
         document.getElementById('valCorrelacao').textContent = kpis.correlacao_r;
-        document.getElementById('valPvalor').textContent = `p-valor: ${kpis.p_valor}`;
+        // p-valor arredondado em 4 casas: 0 significa abaixo de 0.0001
+        document.getElementById('valPvalor').textContent = `p-valor: ${kpis.p_valor === 0 ? '< 0.0001' : kpis.p_valor}`;
         document.getElementById('valPm25').textContent = `${kpis.media_pm25} / ${kpis.max_pm25}`;
         document.getElementById('valFocos').textContent = kpis.total_focos;
     }

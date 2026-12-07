@@ -14,6 +14,31 @@
 <div class="container-fluid py-4">
     <h3 class="mb-3">Análise Zonal: Queimadas e Material Particulado (PM<sub>2.5</sub>)</h3>
 
+    {% if regioes %}
+    <!-- Regiões de estudo já baixadas em data/ (scripts/baixar_dados_regioes.py) -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold" for="selRegiao">Regiões de estudo</label>
+                    <select id="selRegiao" class="form-select">
+                        {% for r in regioes %}
+                        <option value="{{ r.id }}">{{ r.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="button" id="btnRegiao" class="btn btn-outline-primary w-100">Carregar região</button>
+                </div>
+                <div class="col-md-6">
+                    <small class="text-muted">Ago–out/2024 · PM<sub>2.5</sub> diário do SISAM · focos do satélite de
+                        referência AQUA_M-T (BDQueimadas) · limite municipal do IBGE</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Formulário de Upload -->
     <div class="card mb-4 shadow-sm">
         <div class="card-body">
@@ -36,6 +61,8 @@
             </form>
         </div>
     </div>
+
+    <h5 class="mb-3" id="tituloResultado"></h5>
 
     <!-- Cards de KPIs -->
     <div class="row g-3 mb-4" id="kpiSection" style="display: none;">
