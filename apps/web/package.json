@@ -1,0 +1,13 @@
+{
+  "name": "queimadas-pm25-web",
+  "private": true,
+  "description": "Frontend compartilhado entre o app desktop (Electron) e o mobile (Capacitor)",
+  "scripts": {
+    "vendor": "node ../scripts/sincronizar-web.mjs"
+  },
+  "dependencies": {
+    "chart.js": "4.6.3",
+    "leaflet": "1.9.4",
+    "papaparse": "5.7.1"
+  }
+}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline';
+                   img-src 'self' file: data: blob: https://data.inpe.br https://server.arcgisonline.com;
+                   connect-src 'self' https://data.inpe.br">
+    <title>Queimadas e PM2.5</title>
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topo">
+    <button id="btnPainel" class="btn-icone" aria-label="Mostrar ou esconder o painel">☰</button>
+    <h1>Queimadas e PM<sub>2.5</sub></h1>
+</header>
+
+<aside id="painel" class="painel">
+    <nav class="abas" role="tablist">
+        <button class="aba ativa" data-aba="abaCamadas" role="tab">Camadas INPE</button>
+        <button class="aba" data-aba="abaAnalise" role="tab">Análise ICFF</button>
+    </nav>
+
+    <!-- Camadas WMS do GeoServer do Programa Queimadas -->
+    <section id="abaCamadas" class="conteudo-aba ativa">
+        <label class="campo">
+            <span>Camada temática</span>
+            <select id="selCamada"></select>
+        </label>
+        <label class="campo" id="campoData">
+            <span>Data</span>
+            <input type="date" id="inpData">
+            <small id="txtPeriodo" class="dica"></small>
+        </label>
+        <label class="campo">
+            <span>Opacidade <output id="outOpacidade">70%</output></span>
+            <input type="range" id="inpOpacidade" min="0" max="100" value="70">
+        </label>
+        <div class="campo">
+            <span>Legenda</span>
+            <img id="imgLegenda" class="legenda" alt="Legenda da camada">
+        </div>
+        <fieldset class="campo">
+            <legend>Camadas de referência</legend>
+            <div id="listaReferencia" class="lista-check"></div>
+        </fieldset>
+        <p class="dica">Toque ou clique no mapa para consultar o valor da camada no ponto.</p>
+        <p class="dica" id="txtCatalogo"></p>
+        <p class="dica">Ferramenta acadêmica, não oficial. Camadas servidas ao vivo pelo GeoServer do
+            Programa Queimadas (INPE).</p>
+    </section>
+
+    <!-- Porte do dashboard Flask: o ICFF é calculado no navegador (js/icff.js) -->
+    <section id="abaAnalise" class="conteudo-aba">
+        <form id="formAnalise">
+            <p class="dica">O cálculo roda no seu navegador: os arquivos não são enviados para nenhum servidor.</p>
+            <label class="campo">
+                <span>1. PM<sub>2.5</sub> (CSV SISAM)</span>
+                <input type="file" name="pm25_csv" accept=".csv,text/csv" required>
+            </label>
+            <label class="campo">
+                <span>2. Focos de calor (CSV INPE)</span>
+                <input type="file" name="focos_csv" accept=".csv,text/csv" required>
+            </label>
+            <label class="campo">
+                <span>3. Limite municipal (GeoJSON, opcional)</span>
+                <input type="file" name="municipio_geojson" accept=".json,.geojson,application/geo+json,application/json">
+            </label>
+            <button type="submit" class="btn-primario" id="btnCalcular">Calcular indicador</button>
+            <p id="txtStatus" class="status" role="status"></p>
+        </form>
+
+        <div id="resultado" hidden>
+            <div class="kpis">
+                <div class="kpi" id="kpiCriticidade">
+                    <small>Criticidade (EC)</small>
+                    <strong id="valCriticidade">--</strong>
+                    <span class="selo" id="seloNivel">--</span>
+                </div>
+                <div class="kpi">
+                    <small>Correlação (<i>r</i>)</small>
+                    <strong id="valCorrelacao">--</strong>
+                    <small id="valPvalor">p-valor: --</small>
+                </div>
+                <div class="kpi">
+                    <small>PM<sub>2.5</sub> médio / máx.</small>
+                    <strong id="valPm25">--</strong>
+                    <small>OMS: 15 µg/m³ (24h)</small>
+                </div>
+                <div class="kpi">
+                    <small>Focos na zona</small>
+                    <strong id="valFocos">--</strong>
+                    <small>no período</small>
+                </div>
+            </div>
+            <div class="grafico">
+                <canvas id="graficoTemporal"></canvas>
+            </div>
+        </div>
+    </section>
+</aside>
+
+<main id="mapa" class="mapa"></main>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/chart.js/chart.umd.js"></script>
+<script src="vendor/papaparse/papaparse.min.js"></script>
+<script src="js/camadas-wms.js"></script>
+<script src="js/config.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/icff.js"></script>
+<script src="js/analise.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
