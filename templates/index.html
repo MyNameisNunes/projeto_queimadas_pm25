@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Monitoramento Fogo e PM2.5 - INPE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        #map { height: 420px; width: 100%; border-radius: 8px; }
+        .kpi-card { border-left: 5px solid #0d6efd; }
+    </style>
+</head>
+<body class="bg-light">
+<div class="container-fluid py-4">
+    <h3 class="mb-3">Análise Zonal: Queimadas e Material Particulado (PM<sub>2.5</sub>)</h3>
+
+    <!-- Formulário de Upload -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <form id="uploadForm" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">1. Dados PM<sub>2.5</sub> (CSV SISAM)</label>
+                    <input type="file" class="form-control" name="pm25_csv" accept=".csv" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">2. Focos de Calor (CSV INPE)</label>
+                    <input type="file" class="form-control" name="focos_csv" accept=".csv" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">3. Limite Municipal (GeoJSON - Opcional)</label>
+                    <input type="file" class="form-control" name="municipio_geojson" accept=".json,.geojson">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Calcular Indicador</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cards de KPIs -->
+    <div class="row g-3 mb-4" id="kpiSection" style="display: none;">
+        <div class="col-md-3">
+            <div class="card shadow-sm kpi-card" id="cardCriticidade">
+                <div class="card-body">
+                    <h6 class="text-muted">Índice de Criticidade (EC)</h6>
+                    <h2 id="valCriticidade">--</h2>
+                    <span class="badge" id="badgeNivel">--</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm kpi-card">
+                <div class="card-body">
+                    <h6 class="text-muted">Correlação Fogo × PM<sub>2.5</sub> (<i>r</i>)</h6>
+                    <h2 id="valCorrelacao">--</h2>
+                    <small class="text-muted" id="valPvalor">p-valor: --</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm kpi-card">
+                <div class="card-body">
+                    <h6 class="text-muted">PM<sub>2.5</sub> Médio / Máximo</h6>
+                    <h2 id="valPm25">--</h2>
+                    <small class="text-muted">Ref. OMS: 15 µg/m³ (24h)</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm kpi-card">
+                <div class="card-body">
+                    <h6 class="text-muted">Total de Focos na Zona</h6>
+                    <h2 id="valFocos">--</h2>
+                    <small class="text-muted">No período selecionado</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visualizações: Mapa e Gráfico -->
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">Distribuição Espacial (Estatística Zonal)</div>
+                <div class="card-body">
+                    <div id="map"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">Série Temporal: Focos Diários vs. Concentração PM<sub>2.5</sub></div>
+                <div class="card-body">
+                    <canvas id="temporalChart" height="215"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

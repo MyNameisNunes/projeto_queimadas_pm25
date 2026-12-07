@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+node_modules/
+
+# Gerados a partir de apps/web por apps/scripts/sincronizar-web.mjs
+apps/web/vendor/
+apps/desktop/web/
+apps/desktop/dist/
+apps/mobile/www/
+apps/site/
